@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>VAG Kronik Arıza Rehberi</title>
+<meta name="claude:search" content="Volkswagen, Audi, Seat ve Škoda modelleri için kronik arızaları arayıp filtreleyebildiğiniz Türkçe rehber. Marka ve model seçilir, arızaların kısa açıklaması ve çözümü listelenir. Oto arıza sözlüğü gibi çalışır.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 antialiased">
+<div class="max-w-3xl mx-auto px-4 py-6">
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight">VAG Kronik Arıza Rehberi</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Marka ve modeli seç, kronik arızaları ara.</p>
+  </header>
+
+  <section class="mb-5">
+    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">1 · Marka</h2>
+    <div id="brands" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+  </section>
+
+  <section id="modelBox" class="mb-5 hidden">
+    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">2 · Model</h2>
+    <div id="models" class="flex flex-wrap gap-2"></div>
+  </section>
+
+  <section id="resBox" class="hidden">
+    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">3 · Arızalar</h2>
+    <div class="relative mb-3">
+      <input id="q" type="search" placeholder="Arıza, belirti veya parça ara… (örn. zincir, titreme)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sky-500">
+    </div>
+    <div id="sys" class="flex gap-2 overflow-x-auto pb-2 mb-2"></div>
+    <p id="count" class="text-xs text-slate-500 mb-3"></p>
+    <div id="list" class="space-y-3"></div>
+  </section>
+
+  <p class="mt-8 text-xs text-slate-500 dark:text-slate-400">Bilgiler genel niteliktedir; motor kodu ve model yılına göre değişebilir. Kesin teşhis için yetkili servis veya uzman usta kontrolü gerekir.</p>
+</div>
+
+<script>
+const F={
+dq200:["DQ200 7 ileri kuru kavrama DSG","Şanzıman","Kalkışta sarsıntı, vites geçişlerinde vuruntu, şanzıman arıza uyarısı. Kuru kavrama aşınır, mekatronik ve sensörler bozulur.","Kavrama seti ve volan kontrolü, mekatronik revizyonu ve adaptasyon. Trafikte sürekli dur-kalk kullanım ömrü kısaltır.",3],
+dq250:["DQ250 6 ileri yaş kavrama DSG","Şanzıman","Yağ bakımı yapılmayınca vites gecikmesi, sert geçişler ve mekatronik basınç hataları görülür.","60.000 km’de DSG yağı ve filtre değişimi, mekatronik revizyonu, gerekirse kavrama paketi.",2],
+dq381:["DQ381 / DQ500 7 ileri yaş kavrama DSG","Şanzıman","Düşük hızda sarsıntı, yağ sızıntısı ve mekatronik arıza kodları.","Zamanında yağ-filtre bakımı, yazılım güncellemesi, mekatronik veya kavrama onarımı.",2],
+cvt:["Multitronic CVT şanzıman","Şanzıman","Hızlanırken titreme, zincir sesi, kayma hissi ve güç kaybı.","Yağ ve filtre bakımı; ağır arızada CVT revizyonu veya şanzıman değişimi.",3],
+tsi_chain:["1.2 / 1.4 TSI zincir gerilmesi","Motor","Soğuk çalışmada tırtıl sesi, P0016 gibi kamşaft-krank uyumsuzluk kodları. Zincir atlarsa motor hasar görür.","Zincir seti, gergi ve kızaklar birlikte değiştirilir. Ses başladığında bekletmeyin.",3],
+ea888_oil:["1.8 / 2.0 TSI-TFSI aşırı yağ yakma","Motor","Her 1.000 km’de belirgin yağ eksilmesi, mavi duman. Piston segmanı ve havalandırma sistemi kaynaklıdır.","PCV valfini kontrol edin, gerekirse piston-segman revizyonu. Yağ seviyesini düzenli takip edin.",3],
+oilsep:["PCV / yağ ayırıcı kapak arızası","Motor","Emişte ıslık sesi, rölanti dalgalanması, yağ yakma ve uyarı lambası.","PCV valfi veya kapak grubu değişimi, emme hortumlarının kontrolü.",2],
+carbon:["Direkt enjeksiyon karbon birikimi","Motor","Emme supaplarında kurum birikir; rölanti titremesi, ateşleme kaçırma ve güç kaybı olur.","Ceviz kabuğu ile temizlik (genelde 80-120 bin km), kaliteli yakıt ve yağ kullanımı.",2],
+coil:["Ateşleme bobini / buji arızası","Motor","Silkme, tekleme, motor arıza lambasının yanıp sönmesi.","Bobin ve bujileri set halinde yenileyin; uzun süre kullanmak katalizöre zarar verir.",1],
+wpump:["Su pompası / termostat gövdesi sızıntısı","Soğutma","Plastik gövde çatlar; soğutma suyu eksilir, motor ısınır, soğutma suyu kokusu gelir.","Su pompası ve termostat gövdesi birlikte değiştirilir; antifriz de yenilenir.",2],
+pd_tdi:["PD enjektör ve kamşaft aşınması (1.9 / 2.0 TDI)","Motor","Sert çalışma, beyaz duman, yakıt tüketimi artışı ve enjektör hata kodları.","Enjektör revizyonu veya değişimi; kam mili ve külbütör kontrolü.",3],
+dpf:["DPF tıkanması","Egzoz","Kısa mesafe kullanımda filtre dolar; güç kaybı, DPF uyarı lambası, yüksek yakıt tüketimi.","Zorlamalı rejenerasyon, filtre temizliği; yoksa değişim. Ara sıra uzun yolda sabit hızla gidin.",2],
+egr:["EGR valfi ve emme kurumlanması","Egzoz","Kurum valfi takar; güç kaybı, siyah duman ve motor arıza lambası.","EGR valfi ve emme hattı temizliği; gerekirse valf değişimi.",2],
+swirl:["Emme kelebeği (swirl flap) arızası","Motor","Kelebek mekanizması kırılabilir; hata kodu, güç kaybı. Kırık parça motora kaçarsa ciddi hasar yapar.","Emme manifoldu veya kelebek grubu değişimi; erken müdahale şart.",3],
+turbo:["Turbo arızası","Turbo","Güç kaybı, ıslık veya inleme sesi, mavi-siyah duman. Geometri mekanizması takılabilir.","Turbo revizyonu veya değişimi; yağ besleme hattı ve hava kaçaklarının kontrolü.",3],
+dmf:["Çift kütleli volan (DMF) aşınması","Aktarma","Kalkışta titreşim, rölantide gürültü, vites geçişinde vuruntu.","Volan ve debriyaj seti birlikte değiştirilir.",2],
+haldex:["Haldex 4x4 sistemi arızası","Aktarma","Arka aks devreye girmez, kalkışta patinaj, arıza uyarısı.","Haldex yağ ve filtre değişimi (60 bin km), pompa ve valf kontrolü.",2],
+adblue:["AdBlue / NOx sensörü arızası","Egzoz","SCR sistemi uyarı verir; AdBlue pompası, ısıtıcı veya NOx sensörü bozulur, araç çalışmayı kısıtlayabilir.","Sensör veya pompa değişimi, AdBlue deposu ve hat kontrolü.",2]
+};
+const M={
+"Volkswagen":{"Polo":["dq200","tsi_chain","coil","dpf","egr","wpump"],"Golf":["dq200","dq250","tsi_chain","ea888_oil","carbon","pd_tdi","dpf","egr","dmf","turbo","wpump"],"Passat":["dq250","dq381","ea888_oil","pd_tdi","dpf","egr","swirl","dmf","adblue","turbo"],"Tiguan":["dq381","ea888_oil","oilsep","haldex","dpf","egr","adblue","wpump"],"Jetta":["dq200","tsi_chain","ea888_oil","dpf","egr"],"Caddy":["pd_tdi","dpf","egr","dmf","turbo","dq200"],"Touran":["dq200","dq250","tsi_chain","pd_tdi","dpf","dmf"]},
+"Audi":{"A3":["dq200","dq250","tsi_chain","ea888_oil","haldex","pd_tdi","dpf","egr","wpump"],"A4":["cvt","ea888_oil","carbon","oilsep","dpf","egr","swirl","wpump","turbo"],"A6":["ea888_oil","carbon","dpf","egr","swirl","adblue","turbo","wpump"],"Q3":["dq381","haldex","ea888_oil","dpf","egr","adblue"],"Q5":["dq381","ea888_oil","oilsep","haldex","dpf","egr","adblue","turbo"]},
+"Seat":{"Leon":["dq200","dq250","tsi_chain","ea888_oil","pd_tdi","dpf","egr","dmf","wpump"],"Ibiza":["dq200","tsi_chain","coil","dpf","egr","turbo"],"Altea":["dq250","tsi_chain","pd_tdi","dpf","dmf","egr"],"Ateca":["dq381","haldex","adblue","dpf","egr","wpump"],"Toledo":["dq200","tsi_chain","pd_tdi","dpf","egr"]},
+"Škoda":{"Octavia":["dq200","dq250","tsi_chain","ea888_oil","pd_tdi","dpf","egr","dmf","wpump","swirl"],"Superb":["dq250","dq381","ea888_oil","pd_tdi","dpf","egr","dmf","adblue","haldex"],"Fabia":["dq200","tsi_chain","coil","dpf","egr","turbo"],"Yeti":["dq200","tsi_chain","haldex","pd_tdi","dpf","egr","dmf"],"Rapid":["dq200","tsi_chain","coil","dpf","egr"],"Kodiaq":["dq381","haldex","adblue","dpf","egr","wpump"]}
+};
+const S={brand:null,model:null,q:"",sys:"Tümü"};
+const $=id=>document.getElementById(id);
+const low=s=>s.toLocaleLowerCase("tr");
+const lvl=["","Düşük","Orta","Yüksek"];
+const lc=["","bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300","bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300","bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"];
+const on="bg-sky-600 text-white border-sky-600";
+const off="bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-sky-500";
+function btn(t,active,fn,cls){const b=document.createElement("button");b.textContent=t;b.className=cls+" border transition "+(active?on:off);b.onclick=fn;return b}
+function renderBrands(){const el=$("brands");el.innerHTML="";Object.keys(M).forEach(b=>el.append(btn(b,S.brand===b,()=>{S.brand=b;S.model=null;S.q="";S.sys="Tümü";$("q").value="";render()},"rounded-xl py-3 font-semibold")))}
+function renderModels(){$("modelBox").classList.toggle("hidden",!S.brand);const el=$("models");el.innerHTML="";if(!S.brand)return;Object.keys(M[S.brand]).forEach(m=>el.append(btn(m,S.model===m,()=>{S.model=m;S.sys="Tümü";render()},"rounded-full px-4 py-2 text-sm font-medium")))}
+function renderResults(){$("resBox").classList.toggle("hidden",!S.model);if(!S.model)return;
+ const ids=M[S.brand][S.model];const all=ids.map(i=>F[i]);
+ const systems=["Tümü",...new Set(all.map(f=>f[1]))];
+ const se=$("sys");se.innerHTML="";systems.forEach(s=>se.append(btn(s,S.sys===s,()=>{S.sys=s;renderResults()},"rounded-full px-3 py-1 text-xs whitespace-nowrap")));
+ const q=low(S.q.trim());
+ const res=all.filter(f=>(S.sys==="Tümü"||f[1]===S.sys)&&(!q||low(f.slice(0,4).join(" ")).includes(q))).sort((a,b)=>b[4]-a[4]);
+ $("count").textContent=S.brand+" "+S.model+" · "+res.length+" arıza bulundu";
+ const l=$("list");l.innerHTML="";
+ if(!res.length){l.innerHTML='<p class="text-sm text-slate-500 py-6 text-center">Sonuç bulunamadı. Başka bir kelime deneyin.</p>';return}
+ res.forEach(f=>{const d=document.createElement("article");d.className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm";
+ d.innerHTML='<div class="flex items-start justify-between gap-3"><h3 class="font-semibold leading-snug"></h3><span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium '+lc[f[4]]+'">'+lvl[f[4]]+'</span></div><p class="text-xs text-sky-600 dark:text-sky-400 mt-1"></p><p class="text-sm mt-3"></p><div class="mt-3 rounded-xl bg-slate-100 dark:bg-slate-800 p-3 text-sm"><b>Çözüm:</b> <span></span></div>';
+ d.querySelector("h3").textContent=f[0];const ps=d.querySelectorAll("p");ps[0].textContent=f[1];ps[1].textContent=f[2];d.querySelector("div.mt-3 span").textContent=f[3];l.append(d)})}
+function render(){renderBrands();renderModels();renderResults()}
+$("q").addEventListener("input",e=>{S.q=e.target.value;renderResults()});
+render();
+</script>
+</body>
+</html>
